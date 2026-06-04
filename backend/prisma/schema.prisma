@@ -1,0 +1,31 @@
+// Prisma schema for the WBS app.
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// 1 つの WBS タスク（ガントチャートの 1 行に対応）
+model Task {
+  id        String   @id @default(uuid())
+  /// タスク概要
+  title     String
+  /// 担当者
+  assignee  String
+  /// 開始日
+  startDate DateTime
+  /// 終了日（締切）
+  endDate   DateTime
+  /// 進捗率 (0-100)
+  progress  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("tasks")
+}

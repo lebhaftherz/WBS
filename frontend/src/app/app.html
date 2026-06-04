@@ -1,0 +1,147 @@
+<div class="page">
+  <header class="page__header">
+    <h1>WBS / ガントチャート</h1>
+    <p>タスク概要・開始日・締切日・担当者を入力すると、ガントチャートに反映されます。</p>
+  </header>
+
+  <!-- 入力フォーム -->
+  <section class="card">
+    <h2 class="card__title">タスクを追加</h2>
+    <form class="task-form" (ngSubmit)="addTask()">
+      <div class="field field--wide">
+        <label for="title">タスク概要</label>
+        <input
+          id="title"
+          name="title"
+          type="text"
+          placeholder="例: 要件定義"
+          [(ngModel)]="form.title"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="assignee">担当者</label>
+        <input
+          id="assignee"
+          name="assignee"
+          type="text"
+          placeholder="例: 田中"
+          [(ngModel)]="form.assignee"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="startDate">開始日</label>
+        <input
+          id="startDate"
+          name="startDate"
+          type="date"
+          [(ngModel)]="form.startDate"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="endDate">締切日</label>
+        <input
+          id="endDate"
+          name="endDate"
+          type="date"
+          [(ngModel)]="form.endDate"
+          required
+        />
+      </div>
+
+      <div class="field field--narrow">
+        <label for="progress">進捗 (%)</label>
+        <input
+          id="progress"
+          name="progress"
+          type="number"
+          min="0"
+          max="100"
+          [(ngModel)]="form.progress"
+        />
+      </div>
+
+      <div class="field field--action">
+        <button type="submit">追加</button>
+      </div>
+    </form>
+
+    @if (errorMessage()) {
+      <p class="error">{{ errorMessage() }}</p>
+    }
+  </section>
+
+  <!-- ガントチャート -->
+  <section class="card">
+    <h2 class="card__title">ガントチャート</h2>
+
+    @if (tasks().length === 0) {
+      <p class="empty">タスクがありません。上のフォームから追加してください。</p>
+    } @else {
+      <ngx-gantt
+        [items]="ganttItems()"
+        [viewType]="viewType"
+        [showToolbar]="true"
+        [showTodayLine]="true"
+      >
+        <ngx-gantt-table>
+          <ngx-gantt-column name="タスク概要" width="220px">
+            <ng-template #cell let-item="item">
+              {{ item.title }}
+            </ng-template>
+          </ngx-gantt-column>
+          <ngx-gantt-column name="担当者" width="120px">
+            <ng-template #cell let-item="item">
+              {{ item.origin.assignee }}
+            </ng-template>
+          </ngx-gantt-column>
+          <ngx-gantt-column name="締切" width="120px">
+            <ng-template #cell let-item="item">
+              {{ formatDate(item.origin.endDate) }}
+            </ng-template>
+          </ngx-gantt-column>
+        </ngx-gantt-table>
+      </ngx-gantt>
+    }
+  </section>
+
+  <!-- 一覧テーブル -->
+  @if (tasks().length > 0) {
+    <section class="card">
+      <h2 class="card__title">タスク一覧</h2>
+      <table class="task-table">
+        <thead>
+          <tr>
+            <th>タスク概要</th>
+            <th>担当者</th>
+            <th>開始日</th>
+            <th>締切日</th>
+            <th>進捗</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (task of tasks(); track task.id) {
+            <tr>
+              <td>{{ task.title }}</td>
+              <td>{{ task.assignee }}</td>
+              <td>{{ formatDate(task.startDate) }}</td>
+              <td>{{ formatDate(task.endDate) }}</td>
+              <td>{{ task.progress }}%</td>
+              <td>
+                <button class="link-danger" (click)="deleteTask(task.id)">
+                  削除
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+</div>
